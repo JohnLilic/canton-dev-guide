@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canton Network — Developer Guide</title>
+<meta name="description" content="An opinionated developer guide for building on Canton Network with Daml smart contracts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root {
+  --bg: #0a0a0c;
+  --bg-raised: #111114;
+  --bg-surface: #18181c;
+  --bg-hover: #1f1f24;
+  --border: #2a2a30;
+  --border-subtle: #1e1e24;
+  --text: #e8e6e3;
+  --text-secondary: #9a9898;
+  --text-muted: #6a6868;
+  --accent: #c8a246;
+  --accent-dim: #a68534;
+  --accent-glow: rgba(200, 162, 70, 0.12);
+  --accent-glow-strong: rgba(200, 162, 70, 0.25);
+  --code-bg: #0d0d10;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --sidebar-w: 260px;
+  --content-max: 740px;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', 'Menlo', monospace;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent-glow-strong); color: var(--accent); }
+a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
+a:hover { color: var(--text); }
+
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--bg);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+.sidebar-header {
+  padding: 2rem 1.5rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sidebar-logo {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.sidebar-logo span { color: var(--accent); }
+.sidebar-subtitle {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 0;
+}
+.sidebar-nav::-webkit-scrollbar { width: 3px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.nav-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.55rem 1.5rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 400;
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+}
+.nav-link:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+.nav-link.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--accent-glow);
+}
+.nav-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  min-width: 1.2rem;
+}
+.nav-link.active .nav-num { color: var(--accent-dim); }
+
+/* ── Mobile hamburger ── */
+.hamburger {
+  display: none;
+  position: fixed;
+  top: 1rem; left: 1rem;
+  z-index: 200;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem;
+  cursor: pointer;
+  color: var(--text);
+}
+.hamburger svg { display: block; }
+
+/* ── Main content ── */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+}
+.content {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 3rem 2rem 6rem;
+}
+
+/* ── Section spacing ── */
+.section { margin-bottom: 5rem; }
+.section:last-child { margin-bottom: 0; }
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+.section h2 {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+}
+.section h3 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--text);
+  margin: 2.5rem 0 0.75rem;
+}
+.section p { color: var(--text-secondary); margin-bottom: 1rem; }
+
+/* ── Hero ── */
+.hero { margin-bottom: 5rem; padding-top: 2rem; }
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: 3.2rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-description {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 560px;
+  line-height: 1.8;
+}
+
+/* ── Stats row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 2.5rem 0;
+}
+.stat-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem 1.25rem;
+  transition: border-color 0.2s;
+}
+.stat-card:hover { border-color: var(--border); }
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--accent);
+}
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+/* ── Code blocks ── */
+.code-block {
+  position: relative;
+  margin: 1.25rem 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+.copy-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.25rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.copy-btn:hover { color: var(--text); border-color: var(--text-muted); }
+.copy-btn.copied { color: var(--success); border-color: var(--success); }
+.code-block pre {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  background: var(--code-bg) !important;
+  overflow-x: auto;
+}
+.code-block code {
+  font-family: var(--font-mono) !important;
+  font-size: 0.82rem !important;
+  line-height: 1.65 !important;
+}
+
+/* ── Terminal mockup ── */
+.terminal {
+  background: var(--code-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 1.25rem 0;
+}
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.75rem 1rem;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.terminal-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.terminal-dot:nth-child(1) { background: #ff5f57; }
+.terminal-dot:nth-child(2) { background: #febc2e; }
+.terminal-dot:nth-child(3) { background: #28c840; }
+.terminal-body {
+  padding: 1rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  overflow-x: auto;
+}
+.terminal-body .prompt { color: var(--accent); }
+.terminal-body .output { color: var(--text-muted); }
+.terminal-body .success { color: var(--success); }
+
+/* ── Callout ── */
+.callout {
+  background: var(--accent-glow);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+.callout p { color: var(--text-secondary); margin: 0; }
+.callout strong { color: var(--accent); }
+
+/* ── Pattern cards ── */
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.pattern-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem;
+  transition: all 0.25s;
+}
+.pattern-card:hover {
+  border-color: var(--accent-dim);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.pattern-card h4 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--text);
+  margin-bottom: 0.4rem;
+}
+.pattern-card p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── Timeline ── */
+.timeline { margin: 1.5rem 0; }
+.timeline-step {
+  display: flex;
+  gap: 1.25rem;
+  padding-bottom: 2rem;
+  position: relative;
+}
+.timeline-step:last-child { padding-bottom: 0; }
+.timeline-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.timeline-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+.timeline-line {
+  width: 1px;
+  flex: 1;
+  background: var(--border);
+  margin-top: 6px;
+}
+.timeline-content h4 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+}
+.timeline-content p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Resource grid ── */
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.resource-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem;
+  transition: all 0.25s;
+  display: block;
+}
+.resource-card:hover {
+  border-color: var(--accent-dim);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  color: var(--text);
+}
+.resource-card h4 {
+  font-size: 0.9rem;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+}
+.resource-card p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── Inline code ── */
+code:not([class*="language-"]) {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+  color: var(--accent);
+}
+
+/* ── Lists ── */
+.section ul, .section ol {
+  margin: 0.75rem 0 1rem 1.25rem;
+  color: var(--text-secondary);
+}
+.section li {
+  margin-bottom: 0.4rem;
+  padding-left: 0.25rem;
+}
+.section li::marker { color: var(--text-muted); }
+
+/* ── Table ── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.85rem;
+}
+th, td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+th {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+td { color: var(--text-secondary); }
+td:first-child { color: var(--text); font-family: var(--font-mono); font-size: 0.82rem; }
+
+/* ── Footer ── */
+.footer {
+  margin-top: 5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.footer a { color: var(--text-muted); }
+.footer a:hover { color: var(--accent); }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .hamburger { display: block; }
+  .main { margin-left: 0; }
+  .content { padding: 4rem 1.25rem 4rem; }
+  .hero h1 { font-size: 2.2rem; }
+  .stats-row { grid-template-columns: 1fr; }
+  .pattern-grid { grid-template-columns: 1fr; }
+  .resource-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .hero h1 { font-size: 1.8rem; }
+  .section h2 { font-size: 1.6rem; }
+}
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in {
+  opacity: 0;
+  animation: fadeUp 0.5s ease forwards;
+}
+.animate-in:nth-child(1) { animation-delay: 0.05s; }
+.animate-in:nth-child(2) { animation-delay: 0.1s; }
+.animate-in:nth-child(3) { animation-delay: 0.15s; }
+.animate-in:nth-child(4) { animation-delay: 0.2s; }
+.animate-in:nth-child(5) { animation-delay: 0.25s; }
+.animate-in:nth-child(6) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<!-- Mobile hamburger -->
+<button class="hamburger" aria-label="Toggle navigation" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+    <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+  </svg>
+</button>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">Canton <span>Guide</span></div>
+    <div class="sidebar-subtitle">Developer Reference</div>
+  </div>
+  <div class="sidebar-nav">
+    <a href="#overview" class="nav-link active"><span class="nav-num">01</span> Network Overview</a>
+    <a href="#getting-started" class="nav-link"><span class="nav-num">02</span> Getting Started</a>
+    <a href="#daml-fundamentals" class="nav-link"><span class="nav-num">03</span> Daml Fundamentals</a>
+    <a href="#contract-patterns" class="nav-link"><span class="nav-num">04</span> Contract Patterns</a>
+    <a href="#testing" class="nav-link"><span class="nav-num">05</span> Testing</a>
+    <a href="#canton-coin" class="nav-link"><span class="nav-num">06</span> Canton Coin</a>
+    <a href="#deployment" class="nav-link"><span class="nav-num">07</span> Deployment Path</a>
+    <a href="#ci-cd" class="nav-link"><span class="nav-num">08</span> CI/CD</a>
+    <a href="#security" class="nav-link"><span class="nav-num">09</span> Security</a>
+    <a href="#resources" class="nav-link"><span class="nav-num">10</span> Resources</a>
+  </div>
+</nav>
+
+<!-- Main content -->
+<main class="main">
+<div class="content">
+
+  <!-- Hero -->
+  <div class="hero" id="overview">
+    <div class="hero-eyebrow animate-in">Canton Network</div>
+    <h1 class="animate-in">Build <em>privacy-enabled</em><br>smart contracts</h1>
+    <p class="hero-description animate-in">
+      An opinionated guide to developing on Canton Network &mdash; the privacy-enabled
+      blockchain processing trillions in regulated asset transactions. Daml contracts,
+      audited patterns, deployment paths, and Canton Coin tokenomics.
+    </p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card animate-in">
+      <div class="stat-value">$9T+</div>
+      <div class="stat-label">Monthly transaction volume</div>
+    </div>
+    <div class="stat-card animate-in">
+      <div class="stat-value">575+</div>
+      <div class="stat-label">Network validators</div>
+    </div>
+    <div class="stat-card animate-in">
+      <div class="stat-value">3M+</div>
+      <div class="stat-label">Daily events processed</div>
+    </div>
+  </div>
+
+  <!-- 01 Network Overview -->
+  <section class="section" id="overview-detail">
+    <div class="section-label">01 &mdash; Network Overview</div>
+    <h2>What is Canton Network?</h2>
+    <p>
+      Canton Network is a privacy-enabled, interoperable blockchain designed for
+      institutional and regulated financial assets. Unlike public blockchains where all
+      transaction data is visible on-chain, Canton uses sub-transaction privacy &mdash;
+      each party only sees the parts of a transaction they are authorized to view.
+    </p>
+    <p>
+      Built on the Daml smart contract language and the Canton protocol, the network
+      enables atomic transactions across multiple synchronized domains (called sync
+      domains). This means separate institutions can transact with finality guarantees
+      without exposing their positions, counterparties, or trade details to the
+      broader network.
+    </p>
+    <h3>Key properties</h3>
+    <ul>
+      <li><strong>Sub-transaction privacy</strong> &mdash; parties see only contract data they are stakeholders of</li>
+      <li><strong>Composability</strong> &mdash; atomic transactions span multiple sync domains and applications</li>
+      <li><strong>Regulatory compliance</strong> &mdash; built for regulated markets with permissioned access</li>
+      <li><strong>Finality</strong> &mdash; transactions are final once committed, no probabilistic settlement</li>
+      <li><strong>Interoperability</strong> &mdash; applications on different sync domains can interact atomically</li>
+    </ul>
+  </section>
+
+  <!-- 02 Getting Started -->
+  <section class="section" id="getting-started">
+    <div class="section-label">02 &mdash; Getting Started</div>
+    <h2>Getting Started</h2>
+    <p>
+      The fastest way to start a Canton Daml project is with the
+      <code>create-canton-app</code> scaffolder. It generates a complete project
+      structure with contracts, tests, and CI pipeline.
+    </p>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="terminal-dot"></span>
+        <span class="terminal-dot"></span>
+        <span class="terminal-dot"></span>
+      </div>
+      <div class="terminal-body">
+<span class="prompt">$</span> npx create-canton-app my-defi-app
+<br><br>
+<span class="output">  create-canton-app</span>
+<br><br>
+<span class="output">  Scaffolding minimal Canton project: my-defi-app</span>
+<br><br>
+<span class="output">  + .github/workflows/ci.yml</span>
+<br><span class="output">  + .gitignore</span>
+<br><span class="output">  + CLAUDE.md</span>
+<br><span class="output">  + LICENSE</span>
+<br><span class="output">  + README.md</span>
+<br><span class="output">  + daml.yaml</span>
+<br><span class="output">  + src/Main.daml</span>
+<br><span class="output">  + src/TestMain.daml</span>
+<br><br>
+<span class="success">  Done! Created my-defi-app</span>
+<br><br>
+<span class="output">  Next steps:</span>
+<br><span class="output">    cd my-defi-app</span>
+<br><span class="output">    daml build    — compile the project</span>
+<br><span class="output">    daml test     — run Daml Script tests</span>
+      </div>
+    </div>
+
+    <h3>Prerequisites</h3>
+    <ul>
+      <li><strong>Daml SDK 2.9.x</strong> &mdash; install from <a href="https://docs.daml.com/getting-started/installation.html">docs.daml.com</a></li>
+      <li><strong>Java 21</strong> &mdash; required by the Daml runtime</li>
+      <li><strong>Node.js 18+</strong> &mdash; for the scaffolder CLI</li>
+    </ul>
+
+    <h3>Project structure</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">File tree</span>
+      </div>
+      <pre><code class="language-bash">my-defi-app/
+├── daml.yaml               # project config (SDK 2.9.7)
+├── src/
+│   ├── Main.daml            # Asset contract: Transfer, Split
+│   └── TestMain.daml        # 5 Daml Script tests
+├── .github/
+│   └── workflows/
+│       └── ci.yml           # build, test, upload DAR
+├── CLAUDE.md                # Claude Code instructions
+├── README.md
+├── LICENSE
+└── .gitignore</code></pre>
+    </div>
+
+    <p>
+      Use <code>--template full</code> to include all 6 audited contract patterns
+      (AccessControl, Escrow, Multisig, Vesting, Timelock, Voting) in a
+      <code>src/Patterns/</code> directory.
+    </p>
+  </section>
+
+  <!-- 03 Daml Fundamentals -->
+  <section class="section" id="daml-fundamentals">
+    <div class="section-label">03 &mdash; Daml Fundamentals</div>
+    <h2>Daml Fundamentals</h2>
+    <p>
+      Daml is a purpose-built language for multi-party applications. It compiles to a
+      ledger-agnostic format (DAML-LF) that runs on Canton and other supported ledgers.
+      The key abstractions are <em>templates</em>, <em>choices</em>, and <em>parties</em>.
+    </p>
+
+    <h3>Templates and contracts</h3>
+    <p>
+      A template defines a contract type. Each contract instance has a set of
+      <strong>signatories</strong> (who must authorize creation),
+      <strong>observers</strong> (who can see the contract), and
+      <strong>choices</strong> (actions that can be exercised on it).
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">Daml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-haskell">template Asset
+  with
+    issuer   : Party
+    owner    : Party
+    name     : Text
+    quantity : Decimal
+  where
+    signatory issuer, owner
+    ensure quantity > 0.0
+
+    choice Transfer : ContractId Asset
+      with newOwner : Party
+      controller owner
+      do create this with owner = newOwner
+
+    choice Split : (ContractId Asset, ContractId Asset)
+      with splitQty : Decimal
+      controller owner
+      do
+        assertMsg "Split quantity must be positive"
+          $ splitQty > 0.0
+        assertMsg "Split quantity must be less than total"
+          $ splitQty < quantity
+        part1 <- create this with quantity = splitQty
+        part2 <- create this with quantity = quantity - splitQty
+        pure (part1, part2)</code></pre>
+    </div>
+
+    <h3>The propose-accept pattern</h3>
+    <p>
+      Multi-party contracts require all signatories to authorize creation. Since parties
+      don't submit transactions together, Daml uses a propose-accept workflow: one party
+      creates a <em>proposal</em> contract, and the other party exercises an
+      <code>Accept</code> choice on it.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">Daml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-haskell">template AssetProposal
+  with
+    asset : Asset
+  where
+    signatory asset.issuer
+    observer asset.owner
+
+    choice Accept : ContractId Asset
+      controller asset.owner
+      do create asset
+
+    choice Reject : ()
+      controller asset.owner
+      do pure ()</code></pre>
+    </div>
+
+    <div class="callout">
+      <p>
+        <strong>Convention:</strong> Signatories are always listed explicitly. Never
+        use <code>observer</code> where you mean <code>signatory</code>. A signatory
+        has the power to create and archive; an observer can only read.
+      </p>
+    </div>
+
+    <h3>Key Daml rules</h3>
+    <ul>
+      <li>Every contract must have at least one signatory</li>
+      <li>All signatories must authorize contract creation</li>
+      <li>A choice <code>controller</code> must be a signatory or observer of the contract</li>
+      <li><code>ensure</code> clauses are checked at creation time and must hold true</li>
+      <li>Exercising a consuming choice archives the contract atomically</li>
+      <li>Time is ledger-provided via <code>getTime</code> &mdash; never accept caller-supplied time</li>
+    </ul>
+  </section>
+
+  <!-- 04 Contract Patterns -->
+  <section class="section" id="contract-patterns">
+    <div class="section-label">04 &mdash; Contract Patterns</div>
+    <h2>Audited Contract Patterns</h2>
+    <p>
+      Six reusable, security-audited contract patterns for common DeFi and enterprise
+      workflows. Available via <code>create-canton-app --template full</code> or from
+      the <a href="https://github.com/JohnLilic/canton-patterns">canton-patterns</a> repo.
+    </p>
+
+    <div class="pattern-grid">
+      <div class="pattern-card">
+        <h4>AccessControl</h4>
+        <p>Role-based permissions with Admin, Operator, and Observer roles. Grant and revoke with full authorization checks.</p>
+      </div>
+      <div class="pattern-card">
+        <h4>Escrow</h4>
+        <p>Two-party escrow with deposit, release, dispute, and post-deadline refund. State machine enforces valid transitions.</p>
+      </div>
+      <div class="pattern-card">
+        <h4>Multisig</h4>
+        <p>M-of-N signature collection with duplicate signer prevention and threshold execution.</p>
+      </div>
+      <div class="pattern-card">
+        <h4>Vesting</h4>
+        <p>Token vesting with cliff period, linear unlock schedule, and time-manipulation-resistant claiming.</p>
+      </div>
+      <div class="pattern-card">
+        <h4>Timelock</h4>
+        <p>Time-locked actions that become executable only after a specified deadline passes.</p>
+      </div>
+      <div class="pattern-card">
+        <h4>Voting</h4>
+        <p>Ballot creation, weighted voting, tally with deadline enforcement and cancellation before deadline.</p>
+      </div>
+    </div>
+
+    <h3>Example: Escrow contract</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">Daml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-haskell">data EscrowState = Created | Funded | Released | Disputed
+  deriving (Eq, Show)
+
+template Escrow
+  with
+    payer      : Party
+    payee      : Party
+    amount     : Decimal
+    deadline   : Time
+    state      : EscrowState
+  where
+    signatory payer, payee
+    ensure amount > 0.0
+
+    choice Deposit : ContractId Escrow
+      controller payer
+      do
+        assertMsg "Must be in Created state" $ state == Created
+        create this with state = Funded
+
+    choice Release : ContractId Escrow
+      controller payer
+      do
+        assertMsg "Must be in Funded state" $ state == Funded
+        create this with state = Released
+
+    choice Refund : ContractId Escrow
+      controller payer
+      do
+        now <- getTime
+        assertMsg "Deadline has not passed" $ now >= deadline
+        assertMsg "Must be in Funded state" $ state == Funded
+        create this with state = Released</code></pre>
+    </div>
+  </section>
+
+  <!-- 05 Testing -->
+  <section class="section" id="testing">
+    <div class="section-label">05 &mdash; Testing</div>
+    <h2>Testing with Daml Script</h2>
+    <p>
+      Daml Script is the testing framework for Daml contracts. Tests run against an
+      in-memory ledger with full party allocation, time manipulation, and assertion
+      support.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">Daml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-haskell">testTransfer : Script ()
+testTransfer = script do
+  alice <- allocateParty "Alice"
+  bob   <- allocateParty "Bob"
+  carol <- allocateParty "Carol"
+
+  -- Issue asset via propose-accept
+  proposalCid <- submit alice do
+    createCmd AssetProposal with
+      asset = Asset with
+        issuer = alice
+        owner = bob
+        name = "TokenA"
+        quantity = 100.0
+
+  assetCid <- submit bob do
+    exerciseCmd proposalCid Accept
+
+  -- Transfer from Bob to Carol
+  newCid <- submit bob do
+    exerciseCmd assetCid Transfer with newOwner = carol
+
+  -- Verify Carol is the new owner
+  Some asset <- queryContractId carol newCid
+  assert $ asset.owner == carol</code></pre>
+    </div>
+
+    <h3>Testing authorization failures</h3>
+    <p>
+      Use <code>submitMustFail</code> to assert that unauthorized actions are
+      correctly rejected by the ledger.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">Daml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-haskell">testUnauthorizedTransfer : Script ()
+testUnauthorizedTransfer = script do
+  alice <- allocateParty "Alice"
+  bob   <- allocateParty "Bob"
+  carol <- allocateParty "Carol"
+
+  proposalCid <- submit alice do
+    createCmd AssetProposal with
+      asset = Asset with
+        issuer = alice; owner = bob
+        name = "TokenA"; quantity = 50.0
+
+  assetCid <- submit bob do
+    exerciseCmd proposalCid Accept
+
+  -- Carol cannot transfer Bob's asset
+  submitMustFail carol do
+    exerciseCmd assetCid Transfer with newOwner = carol</code></pre>
+    </div>
+
+    <h3>Testing time-dependent logic</h3>
+    <p>
+      Use <code>setTime</code> to control the ledger clock for testing cliff periods,
+      deadlines, and vesting schedules.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">Daml</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-haskell">testTimelockBeforeDeadline : Script ()
+testTimelockBeforeDeadline = script do
+  alice <- allocateParty "Alice"
+  bob   <- allocateParty "Bob"
+
+  let deadline = time (date 2025 Jun 1) (hours 0)
+  setTime (time (date 2025 Mar 1) (hours 0))
+
+  cid <- submit alice do
+    createCmd Timelock with
+      creator = alice
+      executor = bob
+      deadline = deadline
+      description = "Release funds"
+
+  -- Cannot execute before deadline
+  submitMustFail bob do
+    exerciseCmd cid Execute</code></pre>
+    </div>
+
+    <div class="callout">
+      <p>
+        <strong>Run tests:</strong> Use <code>daml test</code> from the project root.
+        All <code>.daml</code> files in <code>src/</code> are automatically discovered.
+      </p>
+    </div>
+  </section>
+
+  <!-- 06 Canton Coin -->
+  <section class="section" id="canton-coin">
+    <div class="section-label">06 &mdash; Canton Coin</div>
+    <h2>Canton Coin Tokenomics</h2>
+    <p>
+      Canton Coin (CC) is the native utility token of Canton Network, used for
+      transaction fees and app builder rewards. The tokenomics use a burn-and-mint
+      equilibrium model.
+    </p>
+
+    <h3>How it works</h3>
+    <ul>
+      <li><strong>Transaction fees</strong> are paid in CC and burned on every transaction</li>
+      <li><strong>New CC is minted</strong> each epoch and distributed to validators and app builders</li>
+      <li>The burn-and-mint equilibrium targets a stable token supply over time</li>
+      <li>As network usage increases, more CC is burned, creating deflationary pressure</li>
+    </ul>
+
+    <h3>App builder allocation</h3>
+    <p>
+      50% of minted CC goes to app builders, allocated based on the transaction
+      volume their applications generate. Featured Applications receive a
+      <strong>100x multiplier</strong> on their reward share.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Monthly reward pool</td>
+          <td>516M CC</td>
+        </tr>
+        <tr>
+          <td>App builder share</td>
+          <td>50%</td>
+        </tr>
+        <tr>
+          <td>Featured App multiplier</td>
+          <td>100x</td>
+        </tr>
+        <tr>
+          <td>Fee model</td>
+          <td>Burn-and-mint equilibrium</td>
+        </tr>
+        <tr>
+          <td>Reward basis</td>
+          <td>Transaction volume generated</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <p>
+        <strong>Featured App status</strong> is granted by the Canton Network
+        Foundation and provides a 100x multiplier on reward share &mdash; making it
+        the single highest-leverage growth mechanism for app builders.
+      </p>
+    </div>
+  </section>
+
+  <!-- 07 Deployment Path -->
+  <section class="section" id="deployment">
+    <div class="section-label">07 &mdash; Deployment Path</div>
+    <h2>From Local to MainNet</h2>
+    <p>
+      Canton applications follow a four-stage deployment path, each stage adding
+      more participants, governance, and production requirements.
+    </p>
+
+    <div class="timeline">
+      <div class="timeline-step">
+        <div class="timeline-marker">
+          <div class="timeline-dot"></div>
+          <div class="timeline-line"></div>
+        </div>
+        <div class="timeline-content">
+          <h4>ScratchNet</h4>
+          <p>Local development environment. Single-node Canton instance for rapid iteration. Use <code>daml sandbox</code> for quick testing or run Canton Community Edition locally.</p>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-marker">
+          <div class="timeline-dot"></div>
+          <div class="timeline-line"></div>
+        </div>
+        <div class="timeline-content">
+          <h4>DevNet</h4>
+          <p>Shared development network with test parties and reset capabilities. Multi-party testing with realistic network conditions. No real assets.</p>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-marker">
+          <div class="timeline-dot"></div>
+          <div class="timeline-line"></div>
+        </div>
+        <div class="timeline-content">
+          <h4>TestNet</h4>
+          <p>Pre-production environment mirroring MainNet topology. Integration testing with partner institutions. Governance review and compliance checks.</p>
+        </div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-marker">
+          <div class="timeline-dot"></div>
+        </div>
+        <div class="timeline-content">
+          <h4>MainNet</h4>
+          <p>Production Canton Network. Real assets, 575+ validators, full governance. Applications must pass security review and compliance requirements.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 CI/CD -->
+  <section class="section" id="ci-cd">
+    <div class="section-label">08 &mdash; CI/CD</div>
+    <h2>Continuous Integration</h2>
+    <p>
+      Every Canton project scaffolded with <code>create-canton-app</code> includes a
+      GitHub Actions CI pipeline that builds, tests, and uploads the DAR artifact.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">YAML</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-yaml">name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Daml SDK
+        uses: actions/cache@v4
+        with:
+          path: ~/.daml
+          key: daml-sdk-2.9.7
+
+      - name: Install Daml SDK
+        run: |
+          curl -sSL https://get.daml.com/ | sh -s 2.9.7
+          echo "$HOME/.daml/bin" >> $GITHUB_PATH
+
+      - run: daml build
+      - run: daml test
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: project.dar
+          path: .daml/dist/*.dar</code></pre>
+    </div>
+
+    <h3>Key points</h3>
+    <ul>
+      <li><strong>Java 21</strong> is required &mdash; Daml runs on the JVM</li>
+      <li><strong>SDK caching</strong> avoids re-downloading the ~500MB Daml SDK on every run</li>
+      <li><strong>DAR upload</strong> preserves the compiled contract archive as a build artifact</li>
+      <li>Pipeline runs on every push to <code>main</code> and every pull request</li>
+    </ul>
+
+    <p>
+      For more CI/CD templates (multi-module builds, deployment workflows, DAR publishing),
+      see <a href="https://github.com/JohnLilic/canton-ci-templates">canton-ci-templates</a>.
+    </p>
+  </section>
+
+  <!-- 09 Security -->
+  <section class="section" id="security">
+    <div class="section-label">09 &mdash; Security</div>
+    <h2>Security Checklist</h2>
+    <p>
+      Common vulnerabilities in Daml contracts and how to prevent them. Based on
+      findings from the
+      <a href="https://github.com/JohnLilic/canton-patterns/blob/main/AUDIT.md">canton-patterns security audit</a>.
+    </p>
+
+    <h3>Time manipulation</h3>
+    <p>
+      <strong>Severity: High.</strong> Never accept caller-supplied time parameters in
+      choices. Always use <code>getTime</code> to get the ledger-provided timestamp.
+    </p>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">Daml &mdash; Bad</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-haskell">-- VULNERABLE: caller controls the time value
+choice Claim : ContractId VestingSchedule
+  with
+    claimAmount : Decimal
+    currentTime : Time       -- attacker supplies future time
+  controller beneficiary
+  do ...</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">Daml &mdash; Good</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-haskell">-- SAFE: time comes from the ledger
+choice Claim : ContractId VestingSchedule
+  with
+    claimAmount : Decimal
+  controller beneficiary
+  do
+    now <- getTime    -- ledger-provided, tamper-proof
+    ...</code></pre>
+    </div>
+
+    <h3>Missing state guards</h3>
+    <p>
+      <strong>Severity: Medium.</strong> State machine contracts must check the current
+      state before allowing transitions. Without guards, contracts can be manipulated
+      into invalid states.
+    </p>
+
+    <h3>Missing deadline checks</h3>
+    <p>
+      <strong>Severity: Medium.</strong> Choices that should only be available before
+      or after a deadline must explicitly check the time. A <code>CancelBallot</code>
+      choice without a deadline check allows cancellation after voting has closed.
+    </p>
+
+    <h3>Full checklist</h3>
+    <ul>
+      <li>All time-dependent logic uses <code>getTime</code>, never caller-supplied values</li>
+      <li>State machine transitions are guarded with <code>assertMsg</code></li>
+      <li>Deadline checks are present on all time-bounded choices</li>
+      <li><code>ensure</code> clauses validate invariants at contract creation</li>
+      <li>Duplicate entries are prevented (e.g., unique signers in Multisig)</li>
+      <li>Authorization is explicit &mdash; every <code>controller</code> is intentional</li>
+      <li>Tests cover both happy path and <code>submitMustFail</code> authorization checks</li>
+    </ul>
+  </section>
+
+  <!-- 10 Resources -->
+  <section class="section" id="resources">
+    <div class="section-label">10 &mdash; Resources</div>
+    <h2>Resources &amp; Links</h2>
+    <p>
+      Official documentation, tools, and community resources for Canton Network
+      development.
+    </p>
+
+    <div class="resource-grid">
+      <a href="https://docs.daml.com" class="resource-card" target="_blank" rel="noopener">
+        <h4>Daml Documentation</h4>
+        <p>Official language reference, tutorials, and SDK guides.</p>
+      </a>
+      <a href="https://www.canton.network" class="resource-card" target="_blank" rel="noopener">
+        <h4>Canton Network</h4>
+        <p>Network overview, validator directory, and governance information.</p>
+      </a>
+      <a href="https://github.com/JohnLilic/canton-patterns" class="resource-card" target="_blank" rel="noopener">
+        <h4>canton-patterns</h4>
+        <p>6 audited Daml contract patterns with 45 tests and security audit report.</p>
+      </a>
+      <a href="https://github.com/JohnLilic/create-canton-app" class="resource-card" target="_blank" rel="noopener">
+        <h4>create-canton-app</h4>
+        <p>CLI scaffolder for Canton Daml projects. One command to a complete project.</p>
+      </a>
+      <a href="https://github.com/JohnLilic/canton-ci-templates" class="resource-card" target="_blank" rel="noopener">
+        <h4>canton-ci-templates</h4>
+        <p>CI/CD pipeline templates for Canton projects on GitHub Actions.</p>
+      </a>
+      <a href="https://docs.daml.com/daml-script/index.html" class="resource-card" target="_blank" rel="noopener">
+        <h4>Daml Script Reference</h4>
+        <p>Testing framework documentation: allocateParty, submitMustFail, setTime.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>
+      Canton Network Developer Guide &mdash; built by
+      <a href="https://github.com/JohnLilic">John Lilic</a>
+    </p>
+  </div>
+
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-haskell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script>
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('code');
+  navigator.clipboard.writeText(code.textContent).then(() => {
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// Active nav tracking
+const sections = document.querySelectorAll('.section, .hero');
+const navLinks = document.querySelectorAll('.nav-link');
+const sectionIds = [
+  'overview', 'getting-started', 'daml-fundamentals',
+  'contract-patterns', 'testing', 'canton-coin',
+  'deployment', 'ci-cd', 'security', 'resources'
+];
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navLinks.forEach(link => {
+        link.classList.toggle(
+          'active',
+          link.getAttribute('href') === '#' + id
+        );
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -60% 0px' });
+
+sections.forEach(s => { if (s.id) observer.observe(s); });
+
+// Close mobile nav on link click
+navLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    document.querySelector('.sidebar').classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>
